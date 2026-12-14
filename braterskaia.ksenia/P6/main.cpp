@@ -8,6 +8,16 @@
 
 namespace braterskaia
 {
+  const double RECT_WIDTH = 4.0;
+  const double RECT_HEIGHT = 2.0;
+  const double SQUARE_X = 2.0;
+  const double SQUARE_Y = 2.0;
+  const double SQUARE_SIDE = 2.0;
+  const double RUBBER_OUTER = 5.0;
+  const double RUBBER_INNER = 1.0;
+  const double RUBBER_OFFSET = 1.0;
+  const double HALF = 0.5;
+
   void scaleAll(CompositeShape& composite, const point_t& anchor, double k)
   {
     if (k <= 0.0)
@@ -42,19 +52,18 @@ namespace braterskaia
     {
       return {{0.0, 0.0}, 0.0, 0.0};
     }
-    const double half = 0.5;
     const rectangle_t first = composite.at(0).getFrameRect();
-    double min_x = first.pos.x - first.width * half;
-    double max_x = first.pos.x + first.width * half;
-    double min_y = first.pos.y - first.height * half;
-    double max_y = first.pos.y + first.height * half;
+    double min_x = first.pos.x - first.width * HALF;
+    double max_x = first.pos.x + first.width * HALF;
+    double min_y = first.pos.y - first.height * HALF;
+    double max_y = first.pos.y + first.height * HALF;
     for (std::size_t i = 1; i < composite.size(); ++i)
     {
       const rectangle_t rect = composite.at(i).getFrameRect();
-      const double left = rect.pos.x - rect.width * half;
-      const double right = rect.pos.x + rect.width * half;
-      const double bottom = rect.pos.y - rect.height * half;
-      const double top = rect.pos.y + rect.height * half;
+      const double left = rect.pos.x - rect.width * HALF;
+      const double right = rect.pos.x + rect.width * HALF;
+      const double bottom = rect.pos.y - rect.height * HALF;
+      const double top = rect.pos.y + rect.height * HALF;
       if (left < min_x)
       {
         min_x = left;
@@ -74,7 +83,7 @@ namespace braterskaia
     }
     const double width = max_x - min_x;
     const double height = max_y - min_y;
-    return {{min_x + width * half, min_y + height * half}, width, height};
+    return {{min_x + width * HALF, min_y + height * HALF}, width, height};
   }
 
   void printReport(const CompositeShape& composite)
@@ -84,14 +93,14 @@ namespace braterskaia
     {
       const Shape& shape = composite.at(i);
       const rectangle_t rect = shape.getFrameRect();
-      std::cout << "  Shape " << i << ": area=" << shape.getArea()
-                << ", frame pos=(" << rect.pos.x << ", " << rect.pos.y
-                << "), w=" << rect.width << ", h=" << rect.height << '\n';
+      std::cout << "  Shape " << i << ": area=" << shape.getArea();
+      std::cout << ", frame pos=(" << rect.pos.x << ", " << rect.pos.y;
+      std::cout << "), w=" << rect.width << ", h=" << rect.height << '\n';
     }
     std::cout << "Total area: " << getTotalArea(composite) << '\n';
     const rectangle_t total = getTotalFrameRect(composite);
-    std::cout << "Total frame: pos=(" << total.pos.x << ", " << total.pos.y
-              << "), w=" << total.width << ", h=" << total.height << '\n';
+    std::cout << "Total frame: pos=(" << total.pos.x << ", " << total.pos.y;
+    std::cout << "), w=" << total.width << ", h=" << total.height << '\n';
   }
 }
 
@@ -101,9 +110,9 @@ int main()
   try
   {
     CompositeShape composite;
-    composite.append(Rectangle({0.0, 0.0}, 4.0, 2.0));
-    composite.preappend(Square({2.0, 2.0}, 2.0));
-    composite.add(1, Rubber({0.0, 0.0}, 5.0, 1.0, {1.0, 0.0}));
+    composite.append(Rectangle({0.0, 0.0}, RECT_WIDTH, RECT_HEIGHT));
+    composite.preappend(Square({SQUARE_X, SQUARE_Y}, SQUARE_SIDE));
+    composite.add(1, Rubber({0.0, 0.0}, RUBBER_OUTER, RUBBER_INNER, {RUBBER_OFFSET, 0.0}));
 
     std::cout << "--- Before scaling ---\n";
     printReport(composite);
@@ -111,10 +120,12 @@ int main()
     point_t anchor = {0.0, 0.0};
     double k = 0.0;
     std::cout << "Enter anchor (x y) and scale coefficient k: ";
-    if (!(std::cin >> anchor.x >> anchor.y >> k)
-        || !std::isfinite(anchor.x)
-        || !std::isfinite(anchor.y)
-        || !std::isfinite(k))
+    if (!(std::cin >> anchor.x >> anchor.y >> k))
+    {
+      std::cerr << "Error: invalid input\n";
+      return 1;
+    }
+    if (!std::isfinite(anchor.x) || !std::isfinite(anchor.y) || !std::isfinite(k))
     {
       std::cerr << "Error: invalid input\n";
       return 1;
